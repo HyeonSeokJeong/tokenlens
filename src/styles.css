@@ -288,6 +288,8 @@ code {
   stroke-linejoin: round;
 }
 .icon-btn svg.gh {
+  width: 18px;
+  height: 18px;
   fill: currentColor;
   stroke: none;
 }
