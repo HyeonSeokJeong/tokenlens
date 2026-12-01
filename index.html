@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI 토큰 계산기 · TokenLens — GPT·Claude·Gemini 토큰 수와 API 비용</title>
+    <meta
+      name="description"
+      content="프롬프트를 넣으면 OpenAI o200k_base 토크나이저로 토큰을 실제로 세고, GPT·Claude·Gemini·Grok·DeepSeek·Qwen 20개 모델의 API 비용을 한/영으로 비교합니다. 캐시·배치·환율 반영, 2026년 12월 단가."
+    />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b0e14" media="(prefers-color-scheme: dark)" />
+    <link rel="canonical" href="https://hyeonseokjeong.github.io/tokenlens/" />
+    <link rel="alternate" hreflang="ko" href="https://hyeonseokjeong.github.io/tokenlens/?lang=ko" />
+    <link rel="alternate" hreflang="en" href="https://hyeonseokjeong.github.io/tokenlens/?lang=en" />
+    <link rel="alternate" hreflang="x-default" href="https://hyeonseokjeong.github.io/tokenlens/" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="TokenLens" />
+    <meta property="og:title" content="AI 토큰 계산기 · TokenLens" />
+    <meta
+      property="og:description"
+      content="실측 토크나이저로 토큰을 세고 20개 LLM의 1회·일일·월간 API 비용을 비교합니다."
+    />
+    <meta property="og:url" content="https://hyeonseokjeong.github.io/tokenlens/" />
+    <meta property="og:image" content="https://hyeonseokjeong.github.io/tokenlens/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      // Apply the saved theme before first paint to avoid a light flash.
+      (function () {
+        try {
+          var t = localStorage.getItem('tl.theme');
+          if (!t || t === 'system') {
+            t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          }
+          document.documentElement.dataset.theme = t;
+          var p = new URLSearchParams(location.search).get('lang');
+          var l = p === 'en' || p === 'ko' ? p : localStorage.getItem('tl.lang');
+          if (!l) {
+            l = navigator.language.indexOf('ko') === 0 ? 'ko' : 'en';
+          }
+          document.documentElement.lang = l;
+        } catch (e) {}
+      })();
+    </script>
+    <script type="module" crossorigin src="/tokenlens/assets/index-rZXnDlCO.js"></script>
+    <link rel="stylesheet" crossorigin href="/tokenlens/assets/index-DozxnLWW.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#calc" data-i18n="skip">본문으로 건너뛰기</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="./" aria-label="TokenLens">
+          <span class="brand-mark" aria-hidden="true">◈</span>
+          <span class="brand-text">TokenLens</span>
+        </a>
+        <nav class="header-actions">
+          <div class="seg" role="group" aria-label="Language / 언어">
+            <button type="button" class="seg-btn" data-lang="ko" lang="ko">KO</button>
+            <button type="button" class="seg-btn" data-lang="en" lang="en">EN</button>
+          </div>
+          <button type="button" id="theme-toggle" class="icon-btn" aria-label="Theme">
+            <svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg>
+            <svg class="ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 14.6A8.6 8.6 0 0 1 9.4 3.6a8.6 8.6 0 1 0 11 11Z"/></svg>
+          </button>
+          <a class="icon-btn" href="https://github.com/HyeonSeokJeong/tokenlens" target="_blank" rel="noopener" aria-label="GitHub">
+            <svg class="gh" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.15c-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.41-2.7 5.38-5.26 5.67.42.36.79 1.07.79 2.16v3.2c0 .3.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z"/></svg>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero wrap">
+        <p class="eyebrow" data-i18n="hero.eyebrow">AI API 비용 계산기</p>
+        <h1 data-i18n-html="hero.title">프롬프트의 <em>진짜</em> 토큰과 비용을, 실측으로</h1>
+        <p class="hero-sub" data-i18n-html="hero.sub">
+          OpenAI 공개 토크나이저(<code>o200k_base</code>·<code>cl100k_base</code>)로 브라우저에서 직접 세고,
+          Claude·Gemini·Grok·DeepSeek·Qwen은 실측 보정값으로 추정합니다. 입력한 글은 어디로도 전송되지 않습니다.
+        </p>
+        <ul class="hero-badges">
+          <li data-i18n="hero.badge1">20개 모델 · 2026-12-01 단가</li>
+          <li data-i18n="hero.badge2">캐시·배치·환율 반영</li>
+          <li><span data-i18n="hero.badge3">한/영 · 모바일 지원</span></li>
+        </ul>
+      </section>
+
+      <section class="wrap calc" id="calc">
+        <div class="card input-card">
+          <div class="card-head">
+            <h2 data-i18n="input.title">프롬프트 / 텍스트</h2>
+            <div class="chips">
+              <button type="button" class="chip" data-sample="ko" data-i18n="input.sampleKo">한국어 예시</button>
+              <button type="button" class="chip" data-sample="en" data-i18n="input.sampleEn">English</button>
+              <button type="button" class="chip" data-sample="code" data-i18n="input.sampleCode">코드</button>
+              <button type="button" class="chip chip-ghost" id="clear-btn" data-i18n="input.clear">지우기</button>
+            </div>
+          </div>
+          <label class="sr-only" for="prompt" data-i18n="input.label">분석할 텍스트를 입력하세요</label>
+          <textarea
+            id="prompt"
+            class="prompt"
+            spellcheck="false"
+            placeholder="프롬프트나 문서를 붙여 넣으세요. 입력하는 즉시 토큰과 비용이 계산됩니다."
+            data-i18n-placeholder="input.placeholder"
+          ></textarea>
+          <div class="input-foot">
+            <span id="input-hint" data-i18n="input.hint">브라우저 안에서만 계산됩니다 · 최대 200,000자</span>
+            <span class="loading" id="tok-loading" hidden>
+              <span class="spinner" aria-hidden="true"></span>
+              <span data-i18n="input.loading">토크나이저 불러오는 중…</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="card stats-card">
+          <div class="stat-grid" id="stat-grid">
+            <div class="stat">
+              <span class="stat-label" data-i18n="stat.chars">문자 수</span>
+              <span class="stat-value" id="stat-chars">0</span>
+              <span class="stat-note" data-i18n="stat.charsNote">공백 포함</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label" data-i18n="stat.words">단어 수</span>
+              <span class="stat-value" id="stat-words">0</span>
+              <span class="stat-note" data-i18n="stat.wordsNote">공백 기준</span>
+            </div>
+            <div class="stat stat-token">
+              <span class="stat-label">
+                <span id="tok-name">o200k_base</span>
+                <span class="badge badge-exact" data-i18n="badge.exact">실측</span>
+              </span>
+              <span class="stat-value" id="stat-tokens">0</span>
+              <span class="stat-note" id="stat-tokens-note" data-i18n="stat.tokensNote">OpenAI GPT-5·6 계열 인코딩</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label" data-i18n="stat.altTokens">cl100k_base</span>
+              <span class="stat-value stat-value-sm" id="stat-tokens-alt">0</span>
+              <span class="stat-note" data-i18n="stat.altNote">GPT-4 세대 인코딩</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label" data-i18n="stat.ratio">문자당 토큰</span>
+              <span class="stat-value stat-value-sm" id="stat-ratio">0</span>
+              <span class="stat-note" data-i18n="stat.ratioNote">낮을수록 효율적</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label" data-i18n="stat.script">구성</span>
+              <span class="stat-value stat-value-sm" id="stat-script">—</span>
+              <span class="stat-note" data-i18n="stat.scriptNote">한글·영문·코드 비율</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card settings-card">
+          <div class="settings-row">
+            <div class="field">
+              <label for="output-tokens" data-i18n="set.output">응답 토큰 수</label>
+              <input id="output-tokens" type="number" min="0" max="1000000" step="50" value="500" inputmode="numeric" />
+              <span class="field-hint" data-i18n="set.outputHint">max_tokens / 예상 답변 길이</span>
+            </div>
+            <div class="field">
+              <label for="calls-day" data-i18n="set.calls">하루 호출 수</label>
+              <input id="calls-day" type="number" min="0" max="100000000" step="100" value="1000" inputmode="numeric" />
+              <div class="chips chips-inline" id="calls-presets">
+                <button type="button" class="chip chip-xs" data-calls="100">100</button>
+                <button type="button" class="chip chip-xs" data-calls="1000">1K</button>
+                <button type="button" class="chip chip-xs" data-calls="10000">10K</button>
+                <button type="button" class="chip chip-xs" data-calls="100000">100K</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="cache-hit"><span data-i18n="set.cache">캐시 적중률</span> <span class="field-value" id="cache-hit-out">0%</span></label>
+              <input id="cache-hit" type="range" min="0" max="95" step="5" value="0" />
+              <span class="field-hint" data-i18n="set.cacheHint">프롬프트 캐시로 재사용되는 입력 비율</span>
+            </div>
+            <div class="field field-inline">
+              <label class="switch">
+                <input id="batch-mode" type="checkbox" />
+                <span class="switch-track" aria-hidden="true"></span>
+                <span class="switch-label" data-i18n="set.batch">배치(Batch) 단가</span>
+              </label>
+              <span class="field-hint" data-i18n="set.batchHint">50% 할인, 응답 지연 감수</span>
+            </div>
+            <div class="field">
+              <label for="fx-rate" data-i18n="set.fx">환율 (1 USD = ? KRW)</label>
+              <input id="fx-rate" type="number" min="1" step="0.01" value="1334.28" inputmode="decimal" />
+              <span class="field-hint" id="fx-note">2026-11-30 기준</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap table-section" id="compare">
+        <div class="section-head">
+          <div>
+            <h2 data-i18n="table.title">모델별 토큰·비용 비교</h2>
+            <p class="section-sub" data-i18n="table.sub">
+              입력 토큰은 지금 넣은 텍스트, 출력 토큰은 위에서 정한 값 기준입니다. 단가는 100만 토큰당 USD입니다.
+            </p>
+          </div>
+          <div class="table-tools">
+            <div class="seg seg-sm" id="lab-filter" role="group" aria-label="Model vendor">
+              <button type="button" class="seg-btn is-active" data-lab="all" data-i18n="filter.all">전체</button>
+              <button type="button" class="seg-btn" data-lab="openai">OpenAI</button>
+              <button type="button" class="seg-btn" data-lab="anthropic">Anthropic</button>
+              <button type="button" class="seg-btn" data-lab="google">Google</button>
+              <button type="button" class="seg-btn" data-lab="other" data-i18n="filter.other">기타</button>
+            </div>
+            <label class="switch switch-sm">
+              <input id="exact-only" type="checkbox" />
+              <span class="switch-track" aria-hidden="true"></span>
+              <span class="switch-label" data-i18n="filter.exactOnly">실측 모델만</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="table-card card">
+          <div class="table-scroll">
+            <table class="models" id="models-table">
+              <thead>
+                <tr>
+                  <th scope="col" class="col-model" data-i18n="col.model">모델</th>
+                  <th scope="col" data-sort="input" data-i18n="col.input">입력 $/1M</th>
+                  <th scope="col" data-sort="output" data-i18n="col.output">출력 $/1M</th>
+                  <th scope="col" data-sort="cache" data-i18n="col.cacheBatch">캐시 읽기 / 배치</th>
+                  <th scope="col" data-sort="context" data-i18n="col.context">컨텍스트</th>
+                  <th scope="col" data-sort="tokens" data-i18n="col.tokens">이 글의 토큰</th>
+                  <th scope="col" data-sort="request" data-i18n="col.request">1회 요청</th>
+                  <th scope="col" data-sort="daily" data-i18n="col.daily">일일 비용</th>
+                  <th scope="col" data-sort="monthly" data-i18n="col.monthly">월간</th>
+                  <th scope="col" class="col-usage" data-sort="usage" data-i18n="col.usage">컨텍스트 사용률</th>
+                </tr>
+              </thead>
+              <tbody id="models-body">
+                <tr><td colspan="10" class="table-empty" data-i18n="table.loading">토크나이저와 단가를 불러오는 중…</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-foot">
+            <span id="table-note" data-i18n="table.note">
+              단가 출처: LiteLLM 모델 가격표 · 2026-12-01 확인. Gemini 4 Argon·Carbon은 12월 1일 인상가 반영.
+            </span>
+            <button type="button" class="link-btn" id="sources-jump" data-i18n="table.sources">출처 보기 ↓</button>
+          </div>
+        </div>
+
+        <p class="disclaimer" data-i18n-html="table.disclaimer">
+          <strong>±표시는 추정값입니다.</strong> Claude·Gemini·Grok·DeepSeek·Qwen은 토크나이저가 공개되지 않아 실측 비율로 보정한 값이며,
+          실제 청구액에는 시스템 프롬프트·도구 정의·메시지 형식·추론(thinking) 토큰이 더해집니다.
+        </p>
+      </section>
+
+      <!-- AD_SLOT: leaderboard — 728x90 / mobile 320x100. Insert AdSense <ins class="adsbygoogle"> here after approval. -->
+      <div class="wrap" id="ad-top" hidden></div>
+
+      <article class="wrap article" id="guide">
+        <div id="article-content"><!-- filled by content.ts --></div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <div>
+          <p class="footer-brand"><span class="brand-mark" aria-hidden="true">◈</span> TokenLens</p>
+          <p class="footer-note" data-i18n="footer.note">
+            모든 계산은 방문자의 브라우저에서 실행됩니다. 입력한 텍스트는 수집·전송하지 않습니다.
+          </p>
+        </div>
+        <div class="footer-meta">
+          <p><span data-i18n="footer.updated">단가 갱신</span>: <span id="footer-updated">2026-12-01</span></p>
+          <p><a href="https://github.com/HyeonSeokJeong/tokenlens" target="_blank" rel="noopener">GitHub</a> · <a href="#guide" data-i18n="footer.guide">계산 근거</a></p>
+          <p class="footer-copy">© <span id="year">2026</span> TokenLens</p>
+        </div>
+      </div>
+    </footer>
+
+  </body>
+</html>
