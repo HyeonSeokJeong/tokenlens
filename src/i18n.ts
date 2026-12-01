@@ -91,12 +91,12 @@ const S: Record<string, [string, string]> = {
   "col.monthly": ["월간 (30일)", "Per month (30d)"],
   "col.usage": ["컨텍스트 사용률", "Context used"],
 
-  "foot.note": [
+  "footer.note": [
     "모든 계산은 방문자의 브라우저에서 실행됩니다. 입력한 텍스트는 수집·전송하지 않습니다.",
     "Every calculation runs in your browser. The text you paste is never collected or sent.",
   ],
-  "foot.updated": ["단가 갱신", "Prices updated"],
-  "foot.guide": ["계산 근거", "Method"],
+  "footer.updated": ["단가 갱신", "Prices updated"],
+  "footer.guide": ["계산 근거", "Method"],
 
   "js.copy": ["복사", "Copy"],
   "js.copied": ["복사됨", "Copied"],

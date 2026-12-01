@@ -937,7 +937,11 @@ table.models {
 .article h2 {
   font-size: 1.42rem;
   margin-bottom: 12px;
-  scroll-margin-top: 80px;
+}
+.article section,
+section[id],
+#compare {
+  scroll-margin-top: 76px;
 }
 .article h3 {
   font-size: 1.05rem;

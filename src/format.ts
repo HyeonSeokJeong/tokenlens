@@ -55,6 +55,6 @@ export function pct(v: number, digits = 0): string {
 export function pricePerM(v: number | null | undefined): string {
   if (v == null) return "—";
   if (v === 0) return "$0";
-  const s = v >= 1 ? v.toFixed(2) : v.toFixed(v >= 0.1 ? 3 : 4);
+  const s = v >= 10 ? v.toFixed(2) : v >= 1 ? v.toFixed(3) : v >= 0.1 ? v.toFixed(3) : v.toFixed(4);
   return `$${s.replace(/0+$/, "").replace(/\.$/, "")}`;
 }
