@@ -46,7 +46,9 @@ function readJson<T>(key: string, fallback: T): T {
   }
 }
 
-const initialLang: Lang = document.documentElement.lang === "en" ? "en" : "ko";
+const queryLang = new URLSearchParams(location.search).get("lang");
+const initialLang: Lang =
+  queryLang === "en" || queryLang === "ko" ? queryLang : document.documentElement.lang === "en" ? "en" : "ko";
 const savedSettings = readJson<Partial<Settings>>(STORE.settings, {});
 const savedFilter = readJson<{ lab: LabFilter; exactOnly: boolean }>(STORE.filter, { lab: "all", exactOnly: false });
 const savedSort = readJson<{ key: SortKey; dir: 1 | -1 }>(STORE.sort, { key: "daily", dir: 1 });
@@ -79,6 +81,10 @@ const loadingEl = $("#tok-loading");
  * ------------------------------------------------------------------ */
 
 function boot(): void {
+  if (queryLang === "en" || queryLang === "ko") {
+    localStorage.setItem(STORE.lang, queryLang);
+    document.documentElement.lang = queryLang;
+  }
   applyI18n(state.lang);
   syncLanguageUi();
   applyThemeUi();

@@ -34,10 +34,10 @@
             t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
           }
           document.documentElement.dataset.theme = t;
-          var l = localStorage.getItem('tl.lang');
+          var p = new URLSearchParams(location.search).get('lang');
+          var l = p === 'en' || p === 'ko' ? p : localStorage.getItem('tl.lang');
           if (!l) {
-            var p = new URLSearchParams(location.search).get('lang');
-            l = p === 'en' ? 'en' : p === 'ko' ? 'ko' : navigator.language.indexOf('ko') === 0 ? 'ko' : 'en';
+            l = navigator.language.indexOf('ko') === 0 ? 'ko' : 'en';
           }
           document.documentElement.lang = l;
         } catch (e) {}
